@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeStamp - 文字スタンプメーカー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <h1>TypeStamp</h1>
+    <p class="subtitle" data-i18n="subtitle">好きな文字と色でオリジナルスタンプを作ろう</p>
+  </header>
+
+  <main class="layout">
+    <section class="controls">
+      <div class="field">
+        <label for="text-input" data-i18n="textLabel">文字</label>
+        <textarea id="text-input" rows="2" maxlength="40" placeholder="例: ABCD" data-i18n-placeholder="textPlaceholder">ABCD</textarea>
+        <p class="hint" data-i18n="textHint">自動グリッドは入力文字を正方形に近い形で自動配置します。改行を入れると自分でレイアウトを決められます。スクロールモードでは長めの文章もOKです。</p>
+      </div>
+
+      <div class="field">
+        <label data-i18n="layoutModeLabel">配置モード</label>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-layout="auto" data-i18n="layoutAuto">自動グリッド</button>
+          <button type="button" class="seg-btn" data-layout="manual" data-i18n="layoutManual">改行どおり</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="text-color" data-i18n="textColorLabel">文字色</label>
+          <div class="color-field">
+            <input type="color" id="text-color" value="#22b14c">
+            <input type="text" id="text-color-hex" class="hex-input" value="#22B14C">
+          </div>
+          <div class="swatches" id="text-swatches"></div>
+        </div>
+
+        <div class="field">
+          <label for="bg-color" data-i18n="bgColorLabel">背景色</label>
+          <div class="color-field">
+            <input type="color" id="bg-color" value="#ffffff">
+            <input type="text" id="bg-color-hex" class="hex-input" value="#FFFFFF">
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="bg-transparent" checked>
+            <span data-i18n="bgTransparentLabel">背景を透過する</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="font-select" data-i18n="fontLabel">フォント</label>
+          <select id="font-select">
+            <option value="'Arial Black', 'Hiragino Sans', 'Yu Gothic', sans-serif" selected data-i18n="fontGothicBold">ゴシック(太字)</option>
+            <option value="Arial, 'Hiragino Sans', sans-serif" data-i18n="fontGothicRegular">ゴシック(標準)</option>
+            <option value="'Georgia', 'Hiragino Mincho ProN', serif" data-i18n="fontSerif">明朝/セリフ</option>
+            <option value="'Courier New', monospace" data-i18n="fontMono">等幅</option>
+            <option value="Impact, 'Hiragino Sans', sans-serif" data-i18n="fontImpact">Impact</option>
+            <option value="'Comic Sans MS', cursive" data-i18n="fontRounded">丸文字</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="size-select" data-i18n="sizeLabel">画像サイズ</label>
+          <select id="size-select">
+            <option value="128" data-i18n="size128">128 x 128 (Slack標準)</option>
+            <option value="256" selected data-i18n="size256">256 x 256 (高画質)</option>
+            <option value="512" data-i18n="size512">512 x 512</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="grid-options">
+        <div class="field">
+          <label for="padding-range"><span data-i18n="paddingLabel">余白:</span> <span id="padding-value">0%</span></label>
+          <input type="range" id="padding-range" min="0" max="30" value="0">
+        </div>
+
+        <div class="field">
+          <label for="spacing-range"><span data-i18n="spacingLabel">文字間隔:</span> <span id="spacing-value">80%</span></label>
+          <input type="range" id="spacing-range" min="50" max="140" value="80">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="scroll-enabled">
+          <span data-i18n="scrollEnabledLabel">文字をスクロールさせる</span>
+        </label>
+      </div>
+
+      <div id="scroll-options" style="display:none">
+        <div class="field-row">
+          <div class="field">
+            <label for="scroll-direction" data-i18n="scrollDirectionLabel">方向</label>
+            <select id="scroll-direction">
+              <option value="left" selected data-i18n="dirLeft">右から左へ</option>
+              <option value="right" data-i18n="dirRight">左から右へ</option>
+              <option value="up" data-i18n="dirUp">下から上へ</option>
+              <option value="down" data-i18n="dirDown">上から下へ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scroll-speed-range"><span data-i18n="scrollSpeedLabel">速さ:</span> <span id="scroll-speed-value">5</span></label>
+            <input type="range" id="scroll-speed-range" min="1" max="10" value="5">
+          </div>
+        </div>
+        <p class="hint" data-i18n="scrollHint">スクロールを有効にすると「GIFをダウンロード」でアニメーションGIFとして保存されます。</p>
+      </div>
+
+      <button id="download-btn" class="download-btn" data-i18n="downloadPng">PNGをダウンロード</button>
+    </section>
+
+    <section class="preview">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="stamp-canvas" width="256" height="256"></canvas>
+      </div>
+      <p class="preview-hint" data-i18n="previewHint">プレビュー(実寸表示)</p>
+    </section>
+  </main>
+</div>
+<script src="i18n.js"></script>
+<script src="omggif.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
